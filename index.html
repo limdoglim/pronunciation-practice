@@ -1138,15 +1138,20 @@
     fill.style.width = "0%";
     quizTimerTimeout = setTimeout(handleQuizTimeout, SPEED_ROUND_MS);
   }
+  function revealQuizAnswer(choicesEl, targetWord, wrongButton = null) {
+    for (const child of choicesEl.children) {
+      child.disabled = true;
+      if (child.textContent === targetWord) child.classList.add("correct");
+      else if (child === wrongButton) child.classList.add("wrong");
+    }
+  }
+
   function handleQuizTimeout() {
     if (!quiz || quiz.locked) return;
     quiz.locked = true;
     const target = quiz.queue[quiz.index];
     const choicesEl = $("#quiz-choices");
-    Array.from(choicesEl.children).forEach(child => {
-      child.disabled = true;
-      if (child.textContent === target.word) child.classList.add("correct");
-    });
+    revealQuizAnswer(choicesEl, target.word);
     playWrongSound();
     const fb = $("#quiz-feedback");
     fb.textContent = `⏱ 시간 초과! 정답은 "${target.word}" 입니다.`;
@@ -1196,11 +1201,7 @@
     const correct = chosen.id === target.id;
     if (correct) quiz.score++;
 
-    Array.from(choicesEl.children).forEach(child => {
-      child.disabled = true;
-      if (child.textContent === target.word) child.classList.add("correct");
-      else if (child === btn && !correct) child.classList.add("wrong");
-    });
+    revealQuizAnswer(choicesEl, target.word, correct ? null : btn);
 
     const fb = $("#quiz-feedback");
     fb.textContent = correct ? "정답이에요! 🎉" : `아쉬워요. 정답은 "${target.word}" 입니다.`;
